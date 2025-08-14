@@ -1,62 +1,54 @@
 import tkinter as tk
-
-tk_root = tk.Tk()
-tk_root.title("Countdown Timer")
-tk_root.geometry("300x200")
-
-label = tk.Label(tk_root, text="Enter time in seconds:")
-label.pack()
-
-entry = tk.Entry(tk_root)
-entry.pack()
+from ui.timer_ui import CountdownTimerUI
 
 remaining_time = None
 timer_running = False
 
-def start_timer():
+def start_timer(ui, root):
 	global remaining_time, timer_running
 	if not timer_running:
 		try:
-			remaining_time = int(entry.get())
+			remaining_time = int(ui.get_time())
 			if remaining_time <= 0:
-				result_label.config(text="Please enter a positive number.")
+				ui.set_result_label("Please enter a positive number.")
 				return
 			timer_running = True
-			entry.config(state='disabled')
-			result_label.config(text="")
-			update_timer()
+			ui.disable_entry()
+			ui.set_result_label("")
+			update_timer(ui, root)
 		except ValueError:
-			result_label.config(text="Invalid input. Enter an integer.")
+			ui.set_result_label("Invalid input. Enter an integer.")
 
-def update_timer():
+def update_timer(ui, root):
 	global remaining_time, timer_running
 	if remaining_time > 0:
-		time_label.config(text=f"Time left: {remaining_time} s")
+		ui.set_time_label(f"Time left: {remaining_time} s")
 		remaining_time -= 1
-		tk_root.after(1000, update_timer)
+		root.after(1000, lambda: update_timer(ui, root))
 	else:
-		time_label.config(text="Time's up!")
+		ui.set_time_label("Time's up!")
 		timer_running = False
-		entry.config(state='normal')
+		ui.enable_entry()
 
-def reset_timer():
-	global remaining_time, timer_running
+
+def reset_timer(ui):
+	global timer_running, remaining_time
 	timer_running = False
-	time_label.config(text="")
-	result_label.config(text="")
-	entry.config(state='normal')
+	remaining_time = None
+	ui.reset()
 
-start_button = tk.Button(tk_root, text="Start", command=start_timer)
-start_button.pack(pady=5)
 
-reset_button = tk.Button(tk_root, text="Reset", command=reset_timer)
-reset_button.pack(pady=5)
 
-time_label = tk.Label(tk_root, text="")
-time_label.pack(pady=10)
+def main():
+	tk_root = tk.Tk()
+	tk_root.title("Countdown Timer")
+	tk_root.geometry("300x200")
+	ui = CountdownTimerUI(
+		tk_root,
+		lambda: start_timer(ui, tk_root),
+		lambda: reset_timer(ui)
+	)
+	tk_root.mainloop()
 
-result_label = tk.Label(tk_root, text="", fg="red")
-result_label.pack()
-
-tk_root.mainloop()
-
+if __name__ == "__main__":
+	main()
